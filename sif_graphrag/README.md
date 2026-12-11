@@ -40,4 +40,4 @@ LangGraph로 가기 전 단계입니다. 수업에서 배운 검색 도구를 �
 ```bash
 python sif_graphrag/smoke_test.py          # Neo4j만 있으면 됨(NEO4J_URI · NEO4J_PASSWORD)
 ```
-노트북은 수업과 같은 `db-neo4j`와 `.env`(`NEO4J_PASSWORD` · `OPENAI_API_KEY`)로 `sif_graphrag/` 또는 프로젝트 루트에서 연다. LLM 모델은 `SIF_LLM_MODEL`(기본 `gpt-6-luna`)로 바꾼다.
+노트북은 수업과 같은 `db-neo4j`와 `.env`(`NEO4J_PASSWORD` · `OPENAI_API_KEY`; 비밀번호가 없으면 노트북이 안내하고 멈춘다)로 `sif_graphrag/` 또는 프로젝트 루트에서 연다. LLM 모델은 `SIF_LLM_MODEL`(기본 `gpt-6-luna`)로 바꾼다.

@@ -33,9 +33,12 @@ import sif_rag as S
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
-load_dotenv()
+load_dotenv()   # .env를 지금 폴더에서 위로 올라가며 찾는다
+if not os.environ.get("NEO4J_PASSWORD") and os.environ.get("NEO4J_NO_AUTH") != "1":
+    raise SystemExit("NEO4J_PASSWORD가 없습니다. .env(이 폴더나 위 폴더)에 NEO4J_PASSWORD=... 를 적고 커널을 다시 시작하세요. "
+                     "인증을 끈 Neo4j라면 NEO4J_NO_AUTH=1")
 driver = GraphDatabase.driver(os.environ.get("NEO4J_URI", "bolt://localhost:7687"),
-                              auth=("neo4j", os.environ["NEO4J_PASSWORD"]) if os.environ.get("NEO4J_PASSWORD") else None)
+                              auth=None if os.environ.get("NEO4J_NO_AUTH") == "1" else ("neo4j", os.environ["NEO4J_PASSWORD"]))
 driver.verify_connectivity()
 print("neo4j 연결 완료")
 """)
