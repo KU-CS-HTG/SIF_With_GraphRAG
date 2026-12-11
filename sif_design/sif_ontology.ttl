@@ -1,0 +1,94 @@
+@prefix kg:   <https://example.org/kg/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+
+# ─────────────────────────────────────────────────────────────
+# 산업재해 사례(SIF) 온톨로지 v2 — sif_raw.json(2,144건), 역량 질문 5개 기준
+#   CQ1 제조업에서 가장 자주 사망으로 이어진 위험 요인은?
+#   CQ2 사고의 원인이 되는 물체 상위 3개는?
+#   CQ3 같은 위험요인이 여러 업종에 걸쳐 나타나는 것은?
+#   CQ4 사망으로 이어지지 않은 추락 사고들 중에서 가장 높이서 떨어진 경우가 몇 m인가?
+#   CQ5 제조업과 비제조업 사고의 사망률 차이는?
+# 설계 순서는 강의 05(CQ → 포스트잇 → 클래스냐 값이냐 → 도메인·레인지 → coverage),
+# Neo4j로 옮기는 규칙은 강의 07 📦7-2(클래스→라벨, 객체 속성→관계 UPPER_SNAKE,
+# 데이터 속성→프로퍼티 snake_case). 데이터 속성 이름은 preprocess/out/*.csv 칸 이름과 같다.
+# v1(sif_design_v1/)과 달라진 점은 README.md의 '빼고 더한 것' 표에 있다.
+# [추정] = 원천에 그대로 있지 않고 규칙으로 끌어낸 값(CSV의 *_est 칸).
+# ─────────────────────────────────────────────────────────────
+
+<https://example.org/kg/sif-ontology> a owl:Ontology ;
+    rdfs:label "산업재해 사례 온톨로지" ;
+    owl:versionInfo "v2 (2026-12-04) — 역량 질문 5개 기준" ;
+    dct:source "sif_raw.json — 산업재해 사례 2,144건" .
+
+# ── 클래스 4개 ────────────────────────────────────────────────
+
+kg:Accident a owl:Class ; rdfs:label "재해 사례" ;
+    rdfs:comment "레코드 한 건 (cases.csv). CQ1~CQ5 모두의 출발점." .
+
+kg:Industry a owl:Class ; rdfs:label "업종" ;
+    rdfs:comment "대분류 8개만 (industries.csv). CQ가 '제조업'·'업종'을 대분류로만 묻기 때문에 v1의 중·소분류와 위아래(broader)는 뺐다." .
+
+kg:Agent a owl:Class ; rdfs:label "기인물(사고 원인 물체)" ;
+    rdfs:comment "orgtNm 괄호 앞 상위 유형 62종 (agents.csv). CQ2는 '물체 상위 3개'라 세부 530종 대신 유형만 둔다. '분류 불가'(297건)는 개체로 만들지 않는다." .
+
+kg:RiskFactor a owl:Class ; rdfs:label "위험 요인" ;
+    rdfs:comment "disasterFactor 115종 (factors.csv). CQ1·CQ3." .
+
+# ── 객체 속성 (관계) 3개 ─────────────────────────────────────
+
+kg:inIndustry a owl:ObjectProperty ; rdfs:label "업종이다" ;
+    rdfs:domain kg:Accident ; rdfs:range kg:Industry .
+
+kg:involves a owl:ObjectProperty ; rdfs:label "원인 물체가 관련된다" ;
+    rdfs:domain kg:Accident ; rdfs:range kg:Agent .
+
+kg:hasRisk a owl:ObjectProperty ; rdfs:label "위험 요인이 있다" ;
+    rdfs:domain kg:Accident ; rdfs:range kg:RiskFactor .
+
+# ── 데이터 속성 — 재해 사례 (cases.csv) ───────────────────────
+
+kg:caseId a owl:DatatypeProperty ; rdfs:label "사례 키 (SIF00001~)" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:string .
+kg:overview a owl:DatatypeProperty ; rdfs:label "재해 개요(원문)" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:string ;
+    rdfs:comment "CQ4의 높이는 규칙 추정이라 답을 원문으로 확인할 수 있게 남긴다." .
+kg:outcomeEst a owl:DatatypeProperty ; rdfs:label "사고 결과 [추정] (사망/부상/불명)" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:string ;
+    rdfs:comment "v2에서 더함. v1의 isFatalEst(참/거짓)로는 '사망이 아님'과 '결과를 안 적음'이 구분되지 않아 CQ4에 답할 수 없다. 05 📦5-4 기준 클래스가 아니라 값." .
+kg:isFallEst a owl:DatatypeProperty ; rdfs:label "추락 사고 여부 [추정]" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:boolean ;
+    rdfs:comment "v2에서 더함(CQ4). v1의 사고 유형 12종(AccidentType 노드) 대신 CQ가 묻는 추락 하나만 값으로." .
+kg:heightMEst a owl:DatatypeProperty ; rdfs:label "추락 높이 m [추정]" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:decimal .
+kg:heightRule a owl:DatatypeProperty ; rdfs:label "높이를 뽑은 규칙 이름" ;
+    rdfs:domain kg:Accident ; rdfs:range xsd:string ;
+    rdfs:comment "v2에서 더함. 높이가 어떤 표현에서 나왔는지 남겨 CQ4 답의 믿을 만한 정도를 본다." .
+
+# ── 업종 (industries.csv) ─────────────────────────────────────
+
+kg:industryName a owl:DatatypeProperty ; rdfs:label "업종 대분류 이름" ;
+    rdfs:domain kg:Industry ; rdfs:range xsd:string .
+kg:isManufacturing a owl:DatatypeProperty ; rdfs:label "제조업 여부" ;
+    rdfs:domain kg:Industry ; rdfs:range xsd:boolean ;
+    rdfs:comment "v2에서 더함(CQ5 '제조업과 비제조업'). 서랍(ManufacturingIndustry 클래스)이 아니라 이름표(값) — 05 📦5-4." .
+
+# ── 기인물 (agents.csv) ───────────────────────────────────────
+
+kg:agentName a owl:DatatypeProperty ; rdfs:label "기인물 유형 이름" ;
+    rdfs:domain kg:Agent ; rdfs:range xsd:string .
+
+# ── 위험 요인 (factors.csv) ───────────────────────────────────
+
+kg:factorId a owl:DatatypeProperty ; rdfs:label "위험 요인 키 (F0001~)" ;
+    rdfs:domain kg:RiskFactor ; rdfs:range xsd:string .
+kg:text a owl:DatatypeProperty ; rdfs:label "원문" ;
+    rdfs:domain kg:RiskFactor ; rdfs:range xsd:string .
+kg:coreEst a owl:DatatypeProperty ; rdfs:label "『』 안 핵심 구절 [추정]" ;
+    rdfs:domain kg:RiskFactor ; rdfs:range xsd:string .
+kg:isOther a owl:DatatypeProperty ; rdfs:label "'기타 분류' 여부" ;
+    rdfs:domain kg:RiskFactor ; rdfs:range xsd:boolean ;
+    rdfs:comment "기타 분류 15종은 사례마다 내용이 달라 CQ1·CQ3에서 '같은 위험 요인'으로 세지 않는다." .

@@ -1,0 +1,67 @@
+{
+ "labels": {
+  "Accident": {
+   "key": "case_id",
+   "props": [
+    "case_id",
+    "height_m_est",
+    "height_rule",
+    "is_fall_est",
+    "outcome_est",
+    "overview"
+   ],
+   "ko": "재해 사례"
+  },
+  "Agent": {
+   "key": "agent_name",
+   "props": [
+    "agent_name"
+   ],
+   "ko": "기인물(사고 원인 물체)"
+  },
+  "Industry": {
+   "key": "industry_name",
+   "props": [
+    "industry_name",
+    "is_manufacturing"
+   ],
+   "ko": "업종"
+  },
+  "RiskFactor": {
+   "key": "factor_id",
+   "props": [
+    "core_est",
+    "factor_id",
+    "is_other",
+    "text"
+   ],
+   "ko": "위험 요인"
+  }
+ },
+ "rels": [
+  {
+   "type": "HAS_RISK",
+   "from": "Accident",
+   "to": "RiskFactor",
+   "props": []
+  },
+  {
+   "type": "IN_INDUSTRY",
+   "from": "Accident",
+   "to": "Industry",
+   "props": []
+  },
+  {
+   "type": "INVOLVES",
+   "from": "Accident",
+   "to": "Agent",
+   "props": []
+  }
+ ],
+ "csv": {
+  "Accident": "cases.csv",
+  "Industry": "industries.csv",
+  "Agent": "agents.csv",
+  "RiskFactor": "factors.csv"
+ }
+}
