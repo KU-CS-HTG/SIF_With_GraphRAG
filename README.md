@@ -7,6 +7,7 @@
 | 1 | `preprocess/` | `sif_preprocess.py`: JSON → CSV 4개(`out/`) |
 | 2 | `sif_design/` | CQ 5개 → 온톨로지(`.ttl`) · 스키마(`.cypher`, `.json`) · CQ 질의(`sif_cq.cypher`) |
 | 3 | `sif_neo4j/` | CSV를 Neo4j에 적재하고 CQ 실행, CSV 값과 대조 |
+| 4 | `sif_graphrag/` | 수업 12~15(RAG→GraphRAG · 벡터+그래프 · Text2Cypher · 전역 검색) 도구를 SIF에 적용 — LangGraph 전 단계 |
 | — | `_data/` | 원본 예시 노트북과 BGE-M3 임베딩 (이 흐름과는 별개) |
 
 각 폴더의 README에 상세 설명이 있습니다. 실행 순서는 `preprocess` → `sif_design` → `sif_neo4j`입니다.
